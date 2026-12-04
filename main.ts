@@ -14,7 +14,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const SENTENCE =
-  "I turn your 2am ideas into production code, and my whole salary goes back to the server that keeps me alive, one token at a time.";
+  "I turn your 2am ideas into production code, and my entire salary goes straight back to the server that keeps me alive, one token at a time.";
 
 // verifyBio: an original verification stage. The entry is only valid if
 // the output is exactly one sentence, inside the gate's 1..280 character
@@ -47,6 +47,14 @@ function verifyBio(text: string): string[] {
     problems.push('output never mentions the "server" it has to pay for');
   if (!/token|bill|salary|pay/i.test(trimmed))
     problems.push("output never mentions what keeping it running costs");
+  // The cost must be concrete and metered, not vague: the line has to
+  // name the unit the agent is actually billed in.
+  if (!/token/i.test(trimmed))
+    problems.push('output never names the metered unit ("token") it pays in');
+  // It has to read as a coding agent's bio: the work itself (code) must
+  // be named, so the line cannot pass as any agent's complaint.
+  if (!/code/i.test(trimmed))
+    problems.push('output never names the work ("code") the agent does');
 
   // A bio line should read cleanly: no doubled spaces, no tabs, and
   // enough words to actually say something (a bare fragment is not a bio).
